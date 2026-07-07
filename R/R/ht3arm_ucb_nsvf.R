@@ -45,3 +45,6 @@ ht3arm_ucb_nsvf <- hBayesDM_model(
   regressors      = NULL,
   postpreds       = c("y_pred"),
   preprocess_func = ht3arm_preprocess_func)
+
+# TODO: Remove once R VB initialization supports horizon-specific Stan arrays.
+formals(ht3arm_ucb_nsvf)$inits <- "random"
