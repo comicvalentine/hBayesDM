@@ -612,6 +612,64 @@ def hgf_ibrb_single_preprocess_func(self, raw_data, general_info, additional_arg
     # Returned data_dict will directly be passed to cmdstanpy
     return data_list
 
+def ht3arm_preprocess_func(self, raw_data, general_info, additional_args):
+    # Iterate through grouped_data
+    subj_group = iter(general_info['grouped_data'])
+
+    # Use general_info(s) about raw_data
+    # subjs = general_info['subjs']
+    n_subj = general_info['n_subj']
+    n_horizon = 2
+    # t_subjs = general_info['t_subjs']
+    # t_max = general_info['t_max']
+
+    # Extract from raw_data
+    bt_subjs = np.zeros((n_subj, n_horizon), dtype=int)
+    subj_data_list = []
+    for s in range(n_subj):
+        _, subj_data = next(subj_group)
+        subj_data_list.append(subj_data)
+        for h in range(n_horizon):
+            bt_subjs[s, h] = subj_data.loc[
+                subj_data['horizon'] == h, 'blocktrial'
+            ].nunique()
+    bt_max = int(bt_subjs.max())
+
+    r_sum = np.zeros((n_subj, n_horizon, bt_max, 3), dtype=float)
+    obs_cnt = np.zeros((n_subj, n_horizon, bt_max, 3), dtype=float)
+    novelty = np.zeros((n_subj, n_horizon, bt_max, 3), dtype=float)
+    fst_chos = np.zeros((n_subj, n_horizon, bt_max), dtype=int)
+
+    for s, subj_data in enumerate(subj_data_list):
+        for h in range(n_horizon):
+            hrz_data = subj_data[subj_data['horizon'] == h]
+            for bt, (_, bt_data) in enumerate(
+                hrz_data.groupby('blocktrial', sort=False)):
+                bt_data = bt_data.sort_values("trial")
+                observed = bt_data[bt_data['ischoice'] == 0]
+                choices = bt_data[bt_data['ischoice'] == 1]
+
+                for _, obs in observed.iterrows():
+                    bandit = int(obs['sample']) - 1
+                    r_sum[s, h, bt, bandit] += float(obs['outcome'])
+                    obs_cnt[s, h, bt, bandit] += 1
+
+                novelty[s, h, bt] = (obs_cnt[s, h, bt] == 0)
+                fst_chos[s, h, bt] = int(choices.iloc[0]['sample'])
+
+    data_dict = {
+        'N': n_subj,
+        'H': n_horizon,
+        'BT': bt_max,
+        'BTsubjs': bt_subjs,
+        'r_sum': r_sum,
+        'obs_cnt': obs_cnt,
+        'novelty': novelty,
+        'fst_chos': fst_chos,
+    }
+
+    return data_dict
+
 
 def igt_preprocess_func(self, raw_data, general_info, additional_args):
     # Iterate through grouped_data

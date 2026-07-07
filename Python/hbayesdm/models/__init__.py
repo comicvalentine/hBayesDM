@@ -33,6 +33,8 @@ from ._gng_m3 import gng_m3
 from ._gng_m4 import gng_m4
 from ._hgf_ibrb import hgf_ibrb
 from ._hgf_ibrb_single import hgf_ibrb_single
+from ._ht3arm_ts_nsvf import ht3arm_ts_nsvf
+from ._ht3arm_ucb_nsvf import ht3arm_ucb_nsvf
 from ._igt_orl import igt_orl
 from ._igt_pvl_decay import igt_pvl_decay
 from ._igt_pvl_delta import igt_pvl_delta
@@ -99,6 +101,8 @@ __all__ = [
     'gng_m4',
     'hgf_ibrb',
     'hgf_ibrb_single',
+    'ht3arm_ts_nsvf',
+    'ht3arm_ucb_nsvf',
     'igt_orl',
     'igt_pvl_decay',
     'igt_pvl_delta',

@@ -1,0 +1,49 @@
+task_name:
+  code: ht3arm
+  desc: 3-armed Horizon Task (Maggie's Farm)
+  cite:
+model_name:
+  code: ucb_nsvf
+  desc: Upper Confidence Bound (ucb) + Novelty Seeking (ns) + Value-free Random Exploration (vf)
+  cite:
+  - 'Dubois, M., & Hauser, T. U. (2022).
+     Value-free random exploration is linked to impulsivity. 
+     Nature Communications, 13(1), 4542.'
+
+model_type:
+  code:
+  desc: Hierarchical
+notes:
+contributors:
+- name: Joonha Kim
+  email: tim0610@snu.ac.kr
+  link: https://github.com/comicvalentine
+data_columns:
+  subjID: A unique identifier for each subject in the data-set.
+  blocktrial: Identifier of each observation-choice sequence.
+  trial: Sequential trial index within each subject.
+  horizon: 'Identifier of the horizon condition: 0 = short, 1 = long.'
+  is_choice: 'Indicates whether the participant chose or observed at that trial:
+    1 = choice, 0 = observation.'
+  sample: 'Identifier of the sampled bandit: 1, 2, or 3.'
+  outcome: Amount of reward received on that trial.
+parameters:
+  q0:
+    desc: prior mean (horizon-fixed)
+    info: [1, 5, 10]
+  gamma:
+    desc: uncertainty bonus (horizon-specific)
+    info: [0, 0.1, 3]
+  beta:
+    desc: inverse temperature (horizon-specific)
+    info: [0.5, 2, 5]
+  epsilon:
+    desc: value-free random exploration (horizon-specific)
+    info: [0, 0.1, 0.5]
+  eta:
+    desc: novelty bonus (horizon-specific)
+    info: [0, 2.5, 5]
+regressors:
+postpreds:
+- y_pred
+additional_args:

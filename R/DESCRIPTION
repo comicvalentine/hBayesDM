@@ -87,6 +87,8 @@ Collate:
     'hdi.R'
     'hgf_ibrb.R'
     'hgf_ibrb_single.R'
+    'ht3arm_ts_nsvf.R'
+    'ht3arm_ucb_nsvf.R'
     'igt_orl.R'
     'igt_pvl_decay.R'
     'igt_pvl_delta.R'
@@ -127,3 +129,4 @@ Collate:
 Suggests:
     testthat
 Config/roxygen2/version: 8.0.0
+RoxygenNote: 7.3.3

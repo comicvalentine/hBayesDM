@@ -605,6 +605,80 @@ hgf_ibrb_single_preprocess_func <- function(raw_data, general_info,
   return(data_list)
 }
 
+ht3arm_preprocess_func <- function(raw_data, general_info) {
+  
+  # Use general_info of raw_data
+  subjs <- general_info$subjs
+  n_subj <- general_info$n_subj
+  n_horizon <- 2
+  horizon_values <- 0:(n_horizon - 1)
+
+  # Extract from raw_data
+  bt_subjs <- array(0, c(n_subj, n_horizon))
+  subj_data_list <- list()
+  for (s in 1:n_subj) {
+    subj <- subjs[s]
+    subj_data <- raw_data[raw_data$subjid == subj]
+    subj_data_list[[s]] <- subj_data
+
+    for (h_idx in 1:n_horizon) {
+      h <- horizon_values[h_idx]
+      bt_subjs[s, h_idx] <- length(unique(
+        subj_data[subj_data$horizon == h]$blocktrial
+      ))
+    }
+  }
+  bt_max <- as.integer(max(bt_subjs))
+
+  r_sum <- array(0, c(n_subj, n_horizon, bt_max, 3))
+  obs_cnt <- array(0, c(n_subj, n_horizon, bt_max, 3))
+  novelty <- array(0, c(n_subj, n_horizon, bt_max, 3))
+  fst_chos <- array(0, c(n_subj, n_horizon, bt_max))
+
+  for (s in 1:n_subj) {
+    subj_data <- subj_data_list[[s]]
+
+    for (h_idx in 1:n_horizon) {
+      h <- horizon_values[h_idx]
+      hrz_data <- subj_data[subj_data$horizon == h]
+      blocktrials <- unique(hrz_data$blocktrial)
+
+      for (bt_idx in seq_along(blocktrials)) {
+        bt <- blocktrials[bt_idx]
+        bt_data <- hrz_data[hrz_data$blocktrial == bt]
+        bt_data <- bt_data[order(bt_data$trial)]
+        observed <- bt_data[bt_data$ischoice == 0]
+        choices <- bt_data[bt_data$ischoice == 1]
+
+        if (nrow(observed) > 0) {
+          for (o in 1:nrow(observed)) {
+            bandit <- as.integer(observed$sample[o])
+            r_sum[s, h_idx, bt_idx, bandit] <- r_sum[s, h_idx, bt_idx, bandit] +
+              as.numeric(observed$outcome[o])
+            obs_cnt[s, h_idx, bt_idx, bandit] <- obs_cnt[s, h_idx, bt_idx, bandit] + 1
+          }
+        }
+
+        novelty[s, h_idx, bt_idx, ] <- as.integer(obs_cnt[s, h_idx, bt_idx, ] == 0)
+        fst_chos[s, h_idx, bt_idx] <- as.integer(choices$sample[1])
+      }
+    }
+  }
+
+  data_list <- list(
+      N             = n_subj,
+      H             = n_horizon,
+      BT            = bt_max,
+      BTsubjs       = bt_subjs,
+      r_sum         = r_sum,
+      obs_cnt       = obs_cnt,
+      novelty       = novelty,
+      fst_chos      = fst_chos
+  )
+
+  return(data_list)
+}
+
 igt_preprocess_func <- function(raw_data, general_info, payscale) {
   # Currently class(raw_data) == "data.table"
 
