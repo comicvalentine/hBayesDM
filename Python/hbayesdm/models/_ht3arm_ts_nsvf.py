@@ -27,7 +27,7 @@ class Ht3ArmTsNsvf(TaskModel):
             ),
             parameters=OrderedDict([
                 ('q0', (1, 5, 10)),
-                ('sigma0', (0.01, 1, 6)),
+                ('sgm0', (0.01, 1, 6)),
                 ('epsilon', (0, 0.1, 0.5)),
                 ('eta', (0, 2.5, 5)),
             ]),
@@ -37,7 +37,7 @@ class Ht3ArmTsNsvf(TaskModel):
             postpreds=['y_pred'],
             parameters_desc=OrderedDict([
                 ('q0', 'prior mean (horizon-fixed)'),
-                ('sigma0', 'prior uncertainty (horizon-specific)'),
+                ('sgm0', 'prior uncertainty (horizon-specific)'),
                 ('epsilon', 'value-free random exploration (horizon-specific)'),
                 ('eta', 'novelty bonus (horizon-specific)'),
             ]),
@@ -73,7 +73,7 @@ def ht3arm_ts_nsvf(
 
     Hierarchical Bayesian Modeling of the 3-armed Horizon Task (Maggie's Farm) 
     using Thompson Sampling (ts) + Novelty Seeking (ns) + Value-free Random Exploration (vf) [Dubois2022]_ with the following parameters:
-    "q0" (prior mean (horizon-fixed)), "sigma0" (prior uncertainty (horizon-specific)), "epsilon" (value-free random exploration (horizon-specific)), "eta" (novelty bonus (horizon-specific)).
+    "q0" (prior mean (horizon-fixed)), "sgm0" (prior uncertainty (horizon-specific)), "epsilon" (value-free random exploration (horizon-specific)), "eta" (novelty bonus (horizon-specific)).
 
     
 

@@ -54,7 +54,7 @@ parameters {
     array[H] vector<lower=0>[3] sigma;
 
     // Subject-level raw parameters (non-centered parameterization).
-    array[N] vector[H] sigma0_pr;
+    array[N] vector[H] sgm0_pr;
     array[N] vector[H] eta_pr;
     array[N] vector[H] epsilon_pr;
 }
@@ -62,7 +62,7 @@ parameters {
 transformed parameters {
     real<lower=1, upper=10> mu_q0;
     vector<lower=1, upper=10>[N] q0;
-    array[N] vector<lower=0.01, upper=6>[H] sigma0;
+    array[N] vector<lower=0.01, upper=6>[H] sgm0;
     array[N] vector<lower=0, upper=5>[H] eta;
     array[N] vector<lower=0, upper=0.5>[H] epsilon;
 
@@ -72,7 +72,7 @@ transformed parameters {
         q0[s_idx] = Phi_approx(mu_q0_pr + sigma_q0 * q0_pr[s_idx]) * 9 + 1;
 
         for (h_idx in 1:H) {
-            sigma0[s_idx][h_idx] = Phi_approx(mu_pr[h_idx][1] + sigma[h_idx][1] * sigma0_pr[s_idx][h_idx]) * 5.99 + 0.01;
+            sgm0[s_idx][h_idx] = Phi_approx(mu_pr[h_idx][1] + sigma[h_idx][1] * sgm0_pr[s_idx][h_idx]) * 5.99 + 0.01;
             eta[s_idx][h_idx] = Phi_approx(mu_pr[h_idx][2] + sigma[h_idx][2] * eta_pr[s_idx][h_idx]) * 5;
             epsilon[s_idx][h_idx] = Phi_approx(mu_pr[h_idx][3] + sigma[h_idx][3] * epsilon_pr[s_idx][h_idx]) * 0.5;
         }
@@ -89,7 +89,7 @@ model {
         sigma[h_idx] ~ normal(0, 1);
     }
     for (s_idx in 1:N) {
-        sigma0_pr[s_idx] ~ normal(0, 1);
+        sgm0_pr[s_idx] ~ normal(0, 1);
         eta_pr[s_idx] ~ normal(0, 1);
         epsilon_pr[s_idx] ~ normal(0, 1);
     }
@@ -107,7 +107,7 @@ model {
                 vector[3] P_final;
 
                 //convert variance to precision for readability (more simple expression)
-                tau_0 = rep_vector(inv_square(sigma0[s_idx][h_idx]), 3); 
+                tau_0 = rep_vector(inv_square(sgm0[s_idx][h_idx]), 3); 
                 
                 //compute Q and sigma at the first choice trial using closed-form kalman filter
                 tau_n = tau_0 + obs_cnt[s_idx, h_idx, bt_idx] .* tau_S;
@@ -161,12 +161,12 @@ model {
 }
 
 generated quantities{
-    array[H] real mu_sigma0;
+    array[H] real mu_sgm0;
     array[H] real mu_eta;
     array[H] real mu_epsilon;
 
     for (h_idx in 1:H){
-        mu_sigma0[h_idx] = Phi_approx(mu_pr[h_idx][1]) * 5.99 + 0.01;
+        mu_sgm0[h_idx] = Phi_approx(mu_pr[h_idx][1]) * 5.99 + 0.01;
         mu_eta[h_idx] = Phi_approx(mu_pr[h_idx][2]) * 5;
         mu_epsilon[h_idx] = Phi_approx(mu_pr[h_idx][3]) * 0.5;
 
@@ -193,7 +193,7 @@ generated quantities{
                 vector[3] P_final;
 
                 //convert sigma to precision for readability (more simple expression)
-                tau_0 = rep_vector(inv_square(sigma0[s_idx][h_idx]), 3); 
+                tau_0 = rep_vector(inv_square(sgm0[s_idx][h_idx]), 3); 
                 
                 //compute Q and sigma at the first choice trial using closed-form kalman filter
                 tau_n = tau_0 + obs_cnt[s_idx, h_idx, bt_idx] .* tau_S;

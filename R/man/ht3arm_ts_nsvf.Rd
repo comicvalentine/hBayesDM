@@ -91,7 +91,7 @@ A class "hBayesDM" object \code{model_data} with the following components:
 }
 \description{
 Hierarchical Bayesian Modeling of the 3-armed Horizon Task (Maggie's Farm) using Thompson Sampling (ts) + Novelty Seeking (ns) + Value-free Random Exploration (vf).
-It has the following parameters: \code{q0} (prior mean (horizon-fixed)), \code{sigma0} (prior uncertainty (horizon-specific)), \code{epsilon} (value-free random exploration (horizon-specific)), \code{eta} (novelty bonus (horizon-specific)).
+It has the following parameters: \code{q0} (prior mean (horizon-fixed)), \code{sgm0} (prior uncertainty (horizon-specific)), \code{epsilon} (value-free random exploration (horizon-specific)), \code{eta} (novelty bonus (horizon-specific)).
 
 \itemize{
   \item \strong{Task}: 3-armed Horizon Task (Maggie's Farm) 

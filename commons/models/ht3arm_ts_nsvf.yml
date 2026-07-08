@@ -31,7 +31,7 @@ parameters:
   q0:
     desc: prior mean (horizon-fixed)
     info: [1, 5, 10]
-  sigma0:
+  sgm0:
     desc: prior uncertainty (horizon-specific)
     info: [0.01, 1, 6]
   epsilon:

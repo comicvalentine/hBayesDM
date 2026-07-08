@@ -7,7 +7,7 @@
 #' @templateVar MODEL_CITE (Dubois et al., 2022)
 #' @templateVar MODEL_TYPE Hierarchical
 #' @templateVar DATA_COLUMNS "subjID", "blocktrial", "trial", "horizon", "is_choice", "sample", "outcome"
-#' @templateVar PARAMETERS \code{q0} (prior mean (horizon-fixed)), \code{sigma0} (prior uncertainty (horizon-specific)), \code{epsilon} (value-free random exploration (horizon-specific)), \code{eta} (novelty bonus (horizon-specific))
+#' @templateVar PARAMETERS \code{q0} (prior mean (horizon-fixed)), \code{sgm0} (prior uncertainty (horizon-specific)), \code{epsilon} (value-free random exploration (horizon-specific)), \code{eta} (novelty bonus (horizon-specific))
 #' @templateVar POSTPREDS "y_pred"
 #' @templateVar LENGTH_DATA_COLUMNS 7
 #' @templateVar DETAILS_DATA_1 \item{subjID}{A unique identifier for each subject in the data-set.}
@@ -36,7 +36,7 @@ ht3arm_ts_nsvf <- hBayesDM_model(
   data_columns    = c("subjID", "blocktrial", "trial", "horizon", "is_choice", "sample", "outcome"),
   parameters      = list(
     "q0" = c(1, 5, 10),
-    "sigma0" = c(0.01, 1, 6),
+    "sgm0" = c(0.01, 1, 6),
     "epsilon" = c(0, 0.1, 0.5),
     "eta" = c(0, 2.5, 5)
   ),
