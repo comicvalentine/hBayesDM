@@ -668,6 +668,18 @@ def ht3arm_preprocess_func(self, raw_data, general_info, additional_args):
         'fst_chos': fst_chos,
     }
 
+    for key in [
+    "sgm_samp",
+    "mu_q0_mean", "mu_q0_std", 
+    "q0_lower", "q0_upper",
+    "sgm0_fixed", "sgm0_lower", "sgm0_upper",
+    "gamma_lower", "gamma_upper",
+    "beta_lower", "beta_upper",
+    "eta_lower", "eta_upper",
+    "epsilon_lower", "epsilon_upper",
+    ]:
+        if key in additional_args:
+            data_dict[key] = additional_args[key]
     return data_dict
 
 

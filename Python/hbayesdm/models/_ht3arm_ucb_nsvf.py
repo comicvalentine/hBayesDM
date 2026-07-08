@@ -44,10 +44,36 @@ class Ht3ArmUcbNsvf(TaskModel):
                 ('eta', 'novelty bonus (horizon-specific)'),
             ]),
             additional_args=OrderedDict([
-                
+                ('sgm_samp', 0.8),
+                ('sgm0_fixed', 1.5),
+                ('mu_q0_mean', 5),
+                ('mu_q0_std', 0.5),
+                ('q0_lower', 1),
+                ('q0_upper', 10),
+                ('gamma_lower', 0),
+                ('gamma_upper', 3),
+                ('beta_lower', 0.5),
+                ('beta_upper', 5),
+                ('eta_lower', 0),
+                ('eta_upper', 5),
+                ('epsilon_lower', 0),
+                ('epsilon_upper', 0.5),
             ]),
             additional_args_desc=OrderedDict([
-                
+                ('sgm_samp', 'Sampling standard deviation used for mean-variance update during observation phase.'),
+                ('sgm0_fixed', 'Fixed prior uncertainty.'),
+                ('mu_q0_mean', 'Prior mean for the group-level prior mean.'),
+                ('mu_q0_std', 'Prior standard deviation for the group-level prior mean.'),
+                ('q0_lower', 'Lower bound for prior mean.'),
+                ('q0_upper', 'Upper bound for prior mean.'),
+                ('gamma_lower', 'Lower bound for uncertainty bonus.'),
+                ('gamma_upper', 'Upper bound for uncertainty bonus.'),
+                ('beta_lower', 'Lower bound for inverse temperature.'),
+                ('beta_upper', 'Upper bound for inverse temperature.'),
+                ('eta_lower', 'Lower bound for novelty bonus.'),
+                ('eta_upper', 'Upper bound for novelty bonus.'),
+                ('epsilon_lower', 'Lower bound for value-free random exploration.'),
+                ('epsilon_upper', 'Upper bound for value-free random exploration.'),
             ]),
             **kwargs,
         )
@@ -193,7 +219,22 @@ def ht3arm_ucb_nsvf(
         Integer value specifying how many leapfrog steps the MCMC sampler can take
         on each new iteration. See note below.
     **additional_args
-        Not used for this model.
+        For this model, it's possible to set the following model-specific argument to a value that you may prefer.
+
+        - ``sgm_samp``: Sampling standard deviation used for mean-variance update during observation phase.
+        - ``sgm0_fixed``: Fixed prior uncertainty.
+        - ``mu_q0_mean``: Prior mean for the group-level prior mean.
+        - ``mu_q0_std``: Prior standard deviation for the group-level prior mean.
+        - ``q0_lower``: Lower bound for prior mean.
+        - ``q0_upper``: Upper bound for prior mean.
+        - ``gamma_lower``: Lower bound for uncertainty bonus.
+        - ``gamma_upper``: Upper bound for uncertainty bonus.
+        - ``beta_lower``: Lower bound for inverse temperature.
+        - ``beta_upper``: Upper bound for inverse temperature.
+        - ``eta_lower``: Lower bound for novelty bonus.
+        - ``eta_upper``: Upper bound for novelty bonus.
+        - ``epsilon_lower``: Lower bound for value-free random exploration.
+        - ``epsilon_upper``: Upper bound for value-free random exploration.
 
     Returns
     -------

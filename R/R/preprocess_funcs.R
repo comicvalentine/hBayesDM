@@ -605,7 +605,7 @@ hgf_ibrb_single_preprocess_func <- function(raw_data, general_info,
   return(data_list)
 }
 
-ht3arm_preprocess_func <- function(raw_data, general_info) {
+ht3arm_preprocess_func <- function(raw_data, general_info, ...) {
   
   # Use general_info of raw_data
   subjs <- general_info$subjs
@@ -675,6 +675,23 @@ ht3arm_preprocess_func <- function(raw_data, general_info) {
       novelty       = novelty,
       fst_chos      = fst_chos
   )
+
+  ht3arm_stan_args <- c(
+    "sgm_samp",
+    "mu_q0_mean", "mu_q0_std",
+    "q0_lower", "q0_upper",
+    "sgm0_fixed", "sgm0_lower", "sgm0_upper",
+    "gamma_lower", "gamma_upper",
+    "beta_lower", "beta_upper",
+    "eta_lower", "eta_upper",
+    "epsilon_lower", "epsilon_upper"
+  )
+  additional_args <- list(...)
+  for (key in ht3arm_stan_args) {
+    if (key %in% names(additional_args)) {
+      data_list[[key]] <- additional_args[[key]]
+    }
+  }
 
   return(data_list)
 }

@@ -44,3 +44,36 @@ regressors:
 postpreds:
 - y_pred
 additional_args:
+- code: sgm_samp
+  default: 0.8
+  desc: Sampling standard deviation used for mean-variance update during observation phase.
+- code: mu_q0_mean
+  default: 5
+  desc: Prior mean for the group-level prior mean.
+- code: mu_q0_std
+  default: 0.5
+  desc: Prior standard deviation for the group-level prior mean.
+- code: q0_lower
+  default: 1
+  desc: Lower bound for prior mean.
+- code: q0_upper
+  default: 10
+  desc: Upper bound for prior mean.
+- code: sgm0_lower
+  default: 0.01
+  desc: Lower bound for prior uncertainty.
+- code: sgm0_upper
+  default: 6
+  desc: Upper bound for prior uncertainty.
+- code: eta_lower
+  default: 0
+  desc: Lower bound for novelty bonus.
+- code: eta_upper
+  default: 5
+  desc: Upper bound for novelty bonus.
+- code: epsilon_lower
+  default: 0
+  desc: Lower bound for value-free random exploration.
+- code: epsilon_upper
+  default: 0.5
+  desc: Upper bound for value-free random exploration.

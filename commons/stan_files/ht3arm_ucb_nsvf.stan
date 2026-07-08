@@ -8,13 +8,28 @@ data {
     array[N, H, BT] vector[3] obs_cnt; // number of observations for each bandit
     array[N, H, BT] vector[3] novelty; // indicator for a non-sampled bandit
     array[N, H, BT] int<lower=0, upper=3> fst_chos; // first choice; 0 denotes padding
+
+    real<lower=0> sgm_samp; 
+    real<lower=0> sgm0_fixed;
+    real mu_q0_mean;
+    real<lower=0> mu_q0_std;
+    real<lower=0> q0_lower;
+    real<lower=q0_lower> q0_upper;
+    real<lower=0> gamma_lower;
+    real<lower=gamma_lower> gamma_upper;
+    real<lower=0> beta_lower;
+    real<lower=beta_lower> beta_upper;
+    real<lower=0> eta_lower;
+    real<lower=eta_lower> eta_upper;
+    real<lower=0> epsilon_lower;
+    real<lower=epsilon_lower> epsilon_upper;
 }
 
 transformed data{
     vector[3] tau_S;
     vector[3] tau_0;
-    tau_S = rep_vector(inv_square(0.8), 3); // sampling precision
-    tau_0 = rep_vector(inv_square(1.5), 3); // prior precision (fixed in UCB model)
+    tau_S = rep_vector(inv_square(sgm_samp), 3); // sampling precision
+    tau_0 = rep_vector(inv_square(sgm0_fixed), 3); // prior precision (fixed in UCB model)
 }
 
 parameters {
@@ -36,29 +51,29 @@ parameters {
 }
 
 transformed parameters {
-    real<lower=1, upper=10> mu_q0;
-    vector<lower=1, upper=10>[N] q0;
-    array[N] vector<lower=0, upper=3>[H] gamma;
-    array[N] vector<lower=0.5, upper=5>[H] beta;
-    array[N] vector<lower=0, upper=5>[H] eta;
-    array[N] vector<lower=0, upper=0.5>[H] epsilon;
+    real<lower=q0_lower, upper=q0_upper> mu_q0;
+    vector<lower=q0_lower, upper=q0_upper>[N] q0;
+    array[N] vector<lower=gamma_lower, upper=gamma_upper>[H] gamma;
+    array[N] vector<lower=beta_lower, upper=beta_upper>[H] beta;
+    array[N] vector<lower=eta_lower, upper=eta_upper>[H] eta;
+    array[N] vector<lower=epsilon_lower, upper=epsilon_upper>[H] epsilon;
 
-    mu_q0 = Phi_approx(mu_q0_pr) * 9 + 1;
+    mu_q0 = Phi_approx(mu_q0_pr) * (q0_upper - q0_lower) + q0_lower;
 
     for (s_idx in 1:N) {
-        q0[s_idx] = Phi_approx(mu_q0_pr + sigma_q0 * q0_pr[s_idx]) * 9 + 1;
+        q0[s_idx] = Phi_approx(mu_q0_pr + sigma_q0 * q0_pr[s_idx]) * (q0_upper - q0_lower) + q0_lower;
 
         for (h_idx in 1:H) {
-            gamma[s_idx][h_idx] = Phi_approx(mu_pr[h_idx][1] + sigma[h_idx][1] * gamma_pr[s_idx][h_idx]) * 3;
-            beta[s_idx][h_idx] = Phi_approx(mu_pr[h_idx][2] + sigma[h_idx][2] * beta_pr[s_idx][h_idx]) * 4.5 + 0.5;
-            eta[s_idx][h_idx] = Phi_approx(mu_pr[h_idx][3] + sigma[h_idx][3] * eta_pr[s_idx][h_idx]) * 5;
-            epsilon[s_idx][h_idx] = Phi_approx(mu_pr[h_idx][4] + sigma[h_idx][4] * epsilon_pr[s_idx][h_idx]) * 0.5;
+            gamma[s_idx][h_idx] = Phi_approx(mu_pr[h_idx][1] + sigma[h_idx][1] * gamma_pr[s_idx][h_idx]) * (gamma_upper - gamma_lower) + gamma_lower;
+            beta[s_idx][h_idx] = Phi_approx(mu_pr[h_idx][2] + sigma[h_idx][2] * beta_pr[s_idx][h_idx]) * (beta_upper - beta_lower) + beta_lower;
+            eta[s_idx][h_idx] = Phi_approx(mu_pr[h_idx][3] + sigma[h_idx][3] * eta_pr[s_idx][h_idx]) * (eta_upper - eta_lower) + eta_lower;
+            epsilon[s_idx][h_idx] = Phi_approx(mu_pr[h_idx][4] + sigma[h_idx][4] * epsilon_pr[s_idx][h_idx]) * (epsilon_upper - epsilon_lower) + epsilon_lower;
         }
     }
 }
 
 model {
-    mu_q0 ~ normal(5, 0.5);
+    mu_q0 ~ normal(mu_q0_mean, mu_q0_std);
     sigma_q0 ~ normal(0, 1);
     q0_pr ~ normal(0, 1);
 
@@ -110,10 +125,10 @@ generated quantities{
     array[H] real mu_epsilon;
 
     for (h_idx in 1:H){
-        mu_gamma[h_idx] = Phi_approx(mu_pr[h_idx][1]) * 3;
-        mu_beta[h_idx] = Phi_approx(mu_pr[h_idx][2]) * 4.5 + 0.5;
-        mu_eta[h_idx] = Phi_approx(mu_pr[h_idx][3]) * 5;
-        mu_epsilon[h_idx] = Phi_approx(mu_pr[h_idx][4]) * 0.5;
+        mu_gamma[h_idx] = Phi_approx(mu_pr[h_idx][1]) * (gamma_upper - gamma_lower) + gamma_lower;
+        mu_beta[h_idx] = Phi_approx(mu_pr[h_idx][2]) * (beta_upper - beta_lower) + beta_lower;
+        mu_eta[h_idx] = Phi_approx(mu_pr[h_idx][3]) * (eta_upper - eta_lower) + eta_lower;
+        mu_epsilon[h_idx] = Phi_approx(mu_pr[h_idx][4]) * (epsilon_upper - epsilon_lower) + epsilon_lower;
     }
 
    // For log likelihood calculation
