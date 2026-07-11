@@ -591,3 +591,51 @@ plot_hgf_ibrb_single <- function(obj, font_size = 10, ncols = 2, bin_size = 30) 
   h_all <- do.call(multiplot, c(plots, list(cols = ncols)))
   return(h_all)
 }
+
+plot_ht3arm_ucb_nsvf <- function(obj, font_size = 10, ncols = 3, bin_size = 30) {
+  pars <- obj$par_vals
+  plots <- list(
+    plot_dist(sample = pars$mu_q0, font_size = font_size, bin_size = bin_size,
+              x_lab = expression(paste(q[0], " (prior mean)"))),
+    plot_dist(sample = pars$mu_gamma[, 1], font_size = font_size, bin_size = bin_size,
+              x_lab = expression(paste(gamma[short], " (uncertainty bonus)"))),
+    plot_dist(sample = pars$mu_gamma[, 2], font_size = font_size, bin_size = bin_size,
+              x_lab = expression(paste(gamma[long], " (uncertainty bonus)"))),
+    plot_dist(sample = pars$mu_beta[, 1], font_size = font_size, bin_size = bin_size,
+              x_lab = expression(paste(beta[short], " (inverse temperature)"))),
+    plot_dist(sample = pars$mu_beta[, 2], font_size = font_size, bin_size = bin_size,
+              x_lab = expression(paste(beta[long], " (inverse temperature)"))),
+    plot_dist(sample = pars$mu_eta[, 1], font_size = font_size, bin_size = bin_size,
+              x_lab = expression(paste(eta[short], " (novelty bonus)"))),
+    plot_dist(sample = pars$mu_eta[, 2], font_size = font_size, bin_size = bin_size,
+              x_lab = expression(paste(eta[long], " (novelty bonus)"))),
+    plot_dist(sample = pars$mu_epsilon[, 1], font_size = font_size, bin_size = bin_size,
+              x_lab = expression(paste(epsilon[short], " (random exploration)"))),
+    plot_dist(sample = pars$mu_epsilon[, 2], font_size = font_size, bin_size = bin_size,
+              x_lab = expression(paste(epsilon[long], " (random exploration)")))
+  )
+  h_all <- do.call(multiplot, c(plots, list(cols = ncols)))
+  return(h_all)
+}
+
+plot_ht3arm_ts_nsvf <- function(obj, font_size = 10, ncols = 3, bin_size = 30) {
+  pars <- obj$par_vals
+  plots <- list(
+    plot_dist(sample = pars$mu_q0, font_size = font_size, bin_size = bin_size,
+              x_lab = expression(paste(q[0], " (prior mean)"))),
+    plot_dist(sample = pars$mu_sgm0[, 1], font_size = font_size, bin_size = bin_size,
+              x_lab = expression(paste(sigma[0][short], " (prior uncertainty)"))),
+    plot_dist(sample = pars$mu_sgm0[, 2], font_size = font_size, bin_size = bin_size,
+              x_lab = expression(paste(sigma[0][long], " (prior uncertainty)"))),
+    plot_dist(sample = pars$mu_eta[, 1], font_size = font_size, bin_size = bin_size,
+              x_lab = expression(paste(eta[short], " (novelty bonus)"))),
+    plot_dist(sample = pars$mu_eta[, 2], font_size = font_size, bin_size = bin_size,
+              x_lab = expression(paste(eta[long], " (novelty bonus)"))),
+    plot_dist(sample = pars$mu_epsilon[, 1], font_size = font_size, bin_size = bin_size,
+              x_lab = expression(paste(epsilon[short], " (random exploration)"))),
+    plot_dist(sample = pars$mu_epsilon[, 2], font_size = font_size, bin_size = bin_size,
+              x_lab = expression(paste(epsilon[long], " (random exploration)")))
+  )
+  h_all <- do.call(multiplot, c(plots, list(cols = ncols)))
+  return(h_all)
+}
