@@ -55,9 +55,13 @@ transformed data {
 }
 
 parameters {
-    // Shared prior mean for q0 on the raw scale; transformed to [1, 10]
-    // and assigned an informative prior on the bounded scale.
-    real mu_q0_pr;
+
+    // mu_q0 is sampled directly on the reward scale so that its prior is
+    // interpretable with respect to the empirical bandit reward distribution.
+    // It is inverse-transformed to the probit scale only to center the
+    // non-centered subject-level q0 transformation used in hBayesDM.    real<lower=q0_lower, upper=q0_upper> mu_q0;
+
+    real<lower=q0_lower, upper=q0_upper> mu_q0;
     real<lower=0> sigma_q0;
     vector[N] q0_pr;
 
@@ -72,13 +76,13 @@ parameters {
 }
 
 transformed parameters {
-    real<lower=q0_lower, upper=q0_upper> mu_q0;
     vector<lower=q0_lower, upper=q0_upper>[N] q0;
     array[N] vector<lower=sgm0_lower, upper=sgm0_upper>[H] sgm0;
     array[N] vector<lower=eta_lower, upper=eta_upper>[H] eta;
     array[N] vector<lower=epsilon_lower, upper=epsilon_upper>[H] epsilon;
+    real mu_q0_pr;
 
-    mu_q0 = Phi_approx(mu_q0_pr) * (q0_upper - q0_lower) + q0_lower;
+    mu_q0_pr = inv_Phi(fmin(1 - 1e-9, fmax(1e-9, (mu_q0 - q0_lower) / (q0_upper - q0_lower))));
 
     for (s_idx in 1:N) {
         q0[s_idx] = Phi_approx(mu_q0_pr + sigma_q0 * q0_pr[s_idx]) * (q0_upper - q0_lower) + q0_lower;
