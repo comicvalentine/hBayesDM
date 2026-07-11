@@ -189,10 +189,10 @@ generated quantities{
     }
 
     // For log likelihood calculation
-    array[N, H, BT] real log_lik = rep_array(0.0, N, H, BT);
+    array[N, H, BT] real log_lik;
     
     // For posterior predictive check
-    array[N, H, BT] real y_pred = rep_array(-1.0, N, H, BT);
+    array[N, H, BT] real y_pred;
 
     for (h_idx in 1:H) {
 
